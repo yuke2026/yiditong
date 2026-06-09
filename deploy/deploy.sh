@@ -68,7 +68,7 @@ case "$MODE" in
         # 复制当前目录下的所有文件（安装脚本所在目录）
         SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
         if [ "$SCRIPT_DIR" != "$INSTALL_DIR" ]; then
-            cp -r "$SCRIPT_DIR"/main.py "$SCRIPT_DIR"/logistics "$SCRIPT_DIR"/requirements.txt "$INSTALL_DIR/" 2>/dev/null || true
+            cp -r "$SCRIPT_DIR"/main.py "$SCRIPT_DIR"/logistics "$SCRIPT_DIR"/static "$SCRIPT_DIR"/requirements.txt "$INSTALL_DIR/" 2>/dev/null || true
         fi
         log "项目文件已部署到 $INSTALL_DIR"
 
@@ -211,7 +211,7 @@ NGINXFILE
         fi
 
         # 更新代码（不覆盖 data/ 和 logs/）
-        cp -r "$SCRIPT_DIR"/main.py "$SCRIPT_DIR"/logistics "$INSTALL_DIR/"
+        cp -r "$SCRIPT_DIR"/main.py "$SCRIPT_DIR"/logistics "$SCRIPT_DIR"/static "$INSTALL_DIR/"
         cp "$SCRIPT_DIR"/requirements.txt "$INSTALL_DIR/"
 
         # 恢复 .env

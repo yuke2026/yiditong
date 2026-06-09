@@ -129,3 +129,77 @@ class OperationDB:
 
 # 全局单例
 db = OperationDB()
+
+
+class ConfigStore:
+    """配置存储（key-value，存JSON场景配置）"""
+
+    CONFIG_KEY = "logistics"
+
+    def __init__(self, db_path: str = DEFAULT_DB_PATH):
+        self.db_path = db_path
+        os.makedirs(os.path.dirname(db_path), exist_ok=True)
+        self._init_db()
+
+    def _conn(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _init_db(self):
+        conn = self._conn()
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS config (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL DEFAULT '{}',
+                updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+            )
+        """)
+        conn.commit()
+        conn.close()
+
+    def get(self) -> dict:
+        """获取配置（解密存储全文）"""
+        conn = self._conn()
+        row = conn.execute(
+            "SELECT value FROM config WHERE key=?", (self.CONFIG_KEY,)
+        ).fetchone()
+        conn.close()
+        if row:
+            try:
+                return json.loads(row["value"])
+            except (json.JSONDecodeError, TypeError):
+                return {}
+        return {}
+
+    def set(self, config: dict):
+        """保存配置（合并写入）"""
+        existing = self.get()
+        existing.update(config)
+        conn = self._conn()
+        conn.execute(
+            """INSERT OR REPLACE INTO config (key, value, updated_at)
+               VALUES (?, ?, datetime('now','localtime'))""",
+            (self.CONFIG_KEY, json.dumps(existing, ensure_ascii=False))
+        )
+        conn.commit()
+        conn.close()
+
+    def put_all(self, config: dict):
+        """全量覆盖配置"""
+        conn = self._conn()
+        conn.execute(
+            """INSERT OR REPLACE INTO config (key, value, updated_at)
+               VALUES (?, ?, datetime('now','localtime'))""",
+            (self.CONFIG_KEY, json.dumps(config, ensure_ascii=False))
+        )
+        conn.commit()
+        conn.close()
+
+    def is_empty(self) -> bool:
+        """检查是否没有任何配置"""
+        return not bool(self.get())
+
+
+# 全局单例
+config_store = ConfigStore()

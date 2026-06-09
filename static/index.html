@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>驿递通 · 配置中心</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --jt: #2563eb;
+    --jt-light: #eff6ff;
+    --jt-dark: #1e40af;
+    --feishu: #16a34a;
+    --feishu-light: #f0fdf4;
+    --feishu-dark: #15803d;
+    --bg: #f8fafc;
+    --card: #fff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #fff;
+    padding: 24px 0;
+    border-bottom: 3px solid var(--jt);
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .header-icon {
+    width: 48px; height: 48px;
+    background: var(--jt);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; }
+  .header p { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+  .header-version {
+    margin-left: auto;
+    font-size: 12px; color: #64748b;
+    background: rgba(255,255,255,.06);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  /* Layout */
+  .container { max-width: 960px; margin: 32px auto; padding: 0 24px; }
+
+  /* Section card */
+  .section-title {
+    font-size: 14px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .03em; margin-bottom: 16px; display: flex;
+    align-items: center; gap: 8px;
+  }
+  .section-title .dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  }
+  .section-title .dot.jt { background: var(--jt); }
+  .section-title .dot.feishu { background: var(--feishu); }
+  .section-title .badge {
+    font-size: 11px; font-weight: 500; padding: 2px 10px;
+    border-radius: 20px; background: var(--border); color: var(--muted);
+    text-transform: none; letter-spacing: normal;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card.jt { border-top: 3px solid var(--jt); }
+  .card.feishu { border-top: 3px solid var(--feishu); }
+  .card-body { padding: 24px; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { margin-bottom: 14px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label {
+    display: block;
+    font-size: 13px; font-weight: 500; color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .form-group input {
+    width: 100%; padding: 9px 12px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; color: var(--text);
+    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+  }
+  .form-group input:focus {
+    border-color: var(--jt);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
+  .card.feishu .form-group input:focus {
+    border-color: var(--feishu);
+    box-shadow: 0 0 0 3px rgba(22,163,74,.12);
+  }
+  .form-group input::placeholder { color: #cbd5e1; }
+
+  .card-footer {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 24px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn {
+    padding: 9px 20px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all .15s; display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: var(--jt); color: #fff;
+  }
+  .btn-primary:hover { background: var(--jt-dark); }
+  .card.feishu .btn-primary { background: var(--feishu); }
+  .card.feishu .btn-primary:hover { background: var(--feishu-dark); }
+  .btn-outline {
+    background: transparent; color: var(--muted); border: 1px solid var(--border);
+  }
+  .btn-outline:hover { color: var(--text); border-color: #94a3b8; }
+  .btn-success {
+    background: #16a34a; color: #fff;
+  }
+  .btn-success:hover { background: #15803d; }
+  .btn-danger {
+    background: #dc2626; color: #fff;
+  }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn:disabled {
+    opacity: .5; cursor: not-allowed; transform: none;
+  }
+
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
+    border-radius: 50%; animation: spin .6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .msg {
+    font-size: 13px; padding: 3px 0;
+    flex: 1;
+  }
+  .msg.success { color: #16a34a; }
+  .msg.error { color: #dc2626; }
+  .msg.info { color: var(--muted); }
+
+  /* Status bar */
+  .status-bar {
+    display: flex; gap: 24px; align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 24px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+  }
+  .status-item {
+    display: flex; align-items: center; gap: 8px; font-size: 13px;
+  }
+  .status-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .status-dot.green { background: #22c55e; }
+  .status-dot.red { background: #ef4444; }
+  .status-dot.gray { background: #94a3b8; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .form-row { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr; }
+    .header-inner { flex-wrap: wrap; }
+    .header-version { margin-left: 0; }
+    .card-footer { flex-wrap: wrap; }
+    .status-bar { flex-wrap: wrap; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-icon">📦</div>
+    <div>
+      <h1>驿递通 · 配置中心</h1>
+      <p>快递站点智能客服助手 — 管理极兔API凭证和飞书机器人</p>
+    </div>
+    <div class="header-version">v1.1.0</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 状态栏 -->
+  <div class="status-bar" id="statusBar">
+    <div class="status-item">
+      <span class="status-dot gray" id="jtDot"></span>
+      <span>极兔API: <strong id="jtStatusLabel">检查中...</strong></span>
+    </div>
+    <div class="status-item">
+      <span class="status-dot gray" id="feishuDot"></span>
+      <span>飞书机器人: <strong id="feishuStatusLabel">检查中...</strong></span>
+    </div>
+    <div style="margin-left:auto;font-size:12px;color:var(--muted)" id="lastSavedLabel"></div>
+  </div>
+
+  <!-- 极兔配置 -->
+  <div class="section-title">
+    <span class="dot jt"></span> 极兔速递 API 配置
+    <span class="badge">凭证签名 · 拦截下发 · 修改地址</span>
+  </div>
+  <div class="card jt">
+    <div class="card-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>API 账户 (apiAccount)</label>
+          <input type="text" id="jtApiAccount" placeholder="如: JTSZ000001">
+        </div>
+        <div class="form-group">
+          <label>客户编码 (customerCode)</label>
+          <input type="text" id="jtCustomerCode" placeholder="联系极兔业务员获取">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>明文密码 (plainPassword)</label>
+          <input type="password" id="jtPlainPassword" placeholder="极兔开放平台登录密码">
+        </div>
+        <div class="form-group">
+          <label>PrivateKey</label>
+          <input type="password" id="jtPrivateKey" placeholder="32位密钥字符串">
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-primary" id="jtSaveBtn" onclick="saveJT()">💾 保存极兔配置</button>
+      <button class="btn btn-outline" onclick="testJT()">🔌 测试连接</button>
+      <span class="msg info" id="jtMsg">就绪</span>
+    </div>
+  </div>
+
+  <div style="height:32px"></div>
+
+  <!-- 飞书配置 -->
+  <div class="section-title">
+    <span class="dot feishu"></span> 飞书机器人配置
+    <span class="badge">群聊消息交互 · 事件回调</span>
+  </div>
+  <div class="card feishu">
+    <div class="card-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>App ID</label>
+          <input type="text" id="feishuAppId" placeholder="自建应用的 App ID">
+        </div>
+        <div class="form-group">
+          <label>App Secret</label>
+          <input type="password" id="feishuAppSecret" placeholder="自建应用的 App Secret">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label>群聊 Chat ID <span style="font-weight:400;color:#94a3b8;">（从群 URL 中获取 `oc_` 开头的值）</span></label>
+          <input type="text" id="feishuChatId" placeholder="oc_xxxxxxxxxxxxxxxxxxxxxxxxx">
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-primary" id="feishuSaveBtn" onclick="saveFeishu()">💾 保存飞书配置</button>
+      <button class="btn btn-outline" onclick="testFeishu()">🔌 测试连接</button>
+      <span class="msg info" id="feishuMsg">就绪</span>
+    </div>
+  </div>
+
+  <div style="height:32px"></div>
+
+  <!-- 快速链接 -->
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow)">
+    <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px">📖 配置指南</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.8">
+      🔵 <strong>极兔凭证</strong> — 登录 <a href="https://open.jtexpress.com.cn/#/login" target="_blank" style="color:var(--jt)">极兔开放平台</a> → 账户管理获取<br>
+      🟢 <strong>飞书机器人</strong> — <a href="https://open.feishu.cn/app" target="_blank" style="color:var(--feishu)">飞书开放平台</a> → 创建自建应用 → 开启机器人能力 → 配置事件回调<br>
+      &nbsp;&nbsp;事件回调地址: <code style="background:var(--bg);padding:2px 8px;border-radius:4px;font-size:12px" id="callbackUrl"></code><br>
+      🔗 <strong>极兔拦截回传</strong> — 在极兔平台配置回调地址: <code style="background:var(--bg);padding:2px 8px;border-radius:4px;font-size:12px" id="jTCallbackUrl"></code>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── 工具 ──
+async function api(url, opts = {}) {
+  const resp = await fetch(url, {
+    headers: {'Content-Type': 'application/json', ...opts.headers},
+    ...opts,
+  });
+  return resp.json();
+}
+
+function setMsg(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  if (loading) {
+    btn._orig = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner"></span> 处理中...';
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = btn._orig || btn.innerHTML;
+    btn.disabled = false;
+  }
+}
+
+// ── 状态栏 ──
+async function refreshStatus() {
+  try {
+    const data = await api('/health');
+    const jtDot = document.getElementById('jtDot');
+    const feishuDot = document.getElementById('feishuDot');
+    document.getElementById('jtStatusLabel').textContent = data.jt_configured ? '已配置 ✅' : '未配置 ⚠️';
+    document.getElementById('feishuStatusLabel').textContent = data.feishu_configured ? '已配置 ✅' : '未配置 ⚠️';
+    jtDot.className = 'status-dot ' + (data.jt_configured ? 'green' : 'red');
+    feishuDot.className = 'status-dot ' + (data.feishu_configured ? 'green' : 'red');
+  } catch(e) {
+    document.getElementById('jtStatusLabel').textContent = '离线';
+    document.getElementById('feishuStatusLabel').textContent = '离线';
+  }
+}
+
+// ── 加载配置 ──
+async function loadConfig() {
+  try {
+    const data = await api('/api/config');
+    document.getElementById('jtApiAccount').placeholder = data.api_account || 'API 账户';
+    document.getElementById('jtCustomerCode').value = data.customer_code || '';
+    document.getElementById('jtPlainPassword').placeholder = data.plain_password ? '••••••••' : '明文密码';
+    document.getElementById('jtPrivateKey').placeholder = data.private_key ? '••••••••' : 'PrivateKey';
+    document.getElementById('feishuAppId').placeholder = data.feishu_app_id || 'App ID';
+    document.getElementById('feishuAppSecret').placeholder = data.feishu_app_secret ? '••••••••' : 'App Secret';
+    document.getElementById('feishuChatId').value = data.feishu_chat_id || '';
+  } catch(e) {
+    setMsg('jtMsg', '加载配置失败: ' + e.message, 'error');
+  }
+}
+
+// ── 极兔保存 ──
+async function saveJT() {
+  setLoading('jtSaveBtn', true);
+  setMsg('jtMsg', '保存中...', 'info');
+  try {
+    const body = {};
+    const v = document.getElementById('jtApiAccount').value;
+    if (v) body.api_account = v;
+    const cc = document.getElementById('jtCustomerCode').value;
+    if (cc) body.customer_code = cc;
+    const pw = document.getElementById('jtPlainPassword').value;
+    if (pw) body.plain_password = pw;
+    const pk = document.getElementById('jtPrivateKey').value;
+    if (pk) body.private_key = pk;
+
+    const result = await api('/api/config', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+    if (result.success) {
+      setMsg('jtMsg', '✅ 保存成功', 'success');
+      document.getElementById('jtApiAccount').value = '';
+      document.getElementById('jtPlainPassword').value = '';
+      document.getElementById('jtPrivateKey').value = '';
+      loadConfig();
+      refreshStatus();
+    } else {
+      setMsg('jtMsg', '❌ ' + (result.message || '保存失败'), 'error');
+    }
+  } catch(e) {
+    setMsg('jtMsg', '❌ 网络错误: ' + e.message, 'error');
+  }
+  setLoading('jtSaveBtn', false);
+}
+
+// ── 极兔测试 ──
+async function testJT() {
+  setMsg('jtMsg', '测试中...', 'info');
+  const btn = document.querySelector('.card.jt .btn-outline');
+  btn.disabled = true; btn.textContent = '⏳ 测试中';
+
+  const body = {
+    api_account: document.getElementById('jtApiAccount').value || undefined,
+    plain_password: document.getElementById('jtPlainPassword').value || undefined,
+    private_key: document.getElementById('jtPrivateKey').value || undefined,
+    customer_code: document.getElementById('jtCustomerCode').value || undefined,
+    feishu_app_id: document.getElementById('feishuAppId').value || undefined,
+    feishu_app_secret: document.getElementById('feishuAppSecret').value || undefined,
+    feishu_chat_id: document.getElementById('feishuChatId').value || undefined,
+  };
+
+  try {
+    const result = await api('/api/test-jt', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    if (result.success) {
+      setMsg('jtMsg', '✅ ' + result.message, 'success');
+    } else {
+      setMsg('jtMsg', '❌ ' + result.message, 'error');
+    }
+  } catch(e) {
+    setMsg('jtMsg', '❌ 网络错误: ' + e.message, 'error');
+  }
+  btn.disabled = false; btn.textContent = '🔌 测试连接';
+}
+
+// ── 飞书保存 ──
+async function saveFeishu() {
+  setLoading('feishuSaveBtn', true);
+  setMsg('feishuMsg', '保存中...', 'info');
+  try {
+    const body = {};
+    const id = document.getElementById('feishuAppId').value;
+    if (id) body.feishu_app_id = id;
+    const sec = document.getElementById('feishuAppSecret').value;
+    if (sec) body.feishu_app_secret = sec;
+    const chat = document.getElementById('feishuChatId').value;
+    if (chat) body.feishu_chat_id = chat;
+
+    const result = await api('/api/config', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+    if (result.success) {
+      setMsg('feishuMsg', '✅ 保存成功', 'success');
+      document.getElementById('feishuAppId').value = '';
+      document.getElementById('feishuAppSecret').value = '';
+      loadConfig();
+      refreshStatus();
+    } else {
+      setMsg('feishuMsg', '❌ ' + (result.message || '保存失败'), 'error');
+    }
+  } catch(e) {
+    setMsg('feishuMsg', '❌ 网络错误: ' + e.message, 'error');
+  }
+  setLoading('feishuSaveBtn', false);
+}
+
+// ── 飞书测试 ──
+async function testFeishu() {
+  setMsg('feishuMsg', '测试中...', 'info');
+  const btn = document.querySelector('.card.feishu .btn-outline');
+  btn.disabled = true; btn.textContent = '⏳ 测试中';
+
+  const body = {
+    api_account: document.getElementById('jtApiAccount').value || undefined,
+    plain_password: document.getElementById('jtPlainPassword').value || undefined,
+    private_key: document.getElementById('jtPrivateKey').value || undefined,
+    customer_code: document.getElementById('jtCustomerCode').value || undefined,
+    feishu_app_id: document.getElementById('feishuAppId').value || undefined,
+    feishu_app_secret: document.getElementById('feishuAppSecret').value || undefined,
+    feishu_chat_id: document.getElementById('feishuChatId').value || undefined,
+  };
+
+  try {
+    const result = await api('/api/test-feishu', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    if (result.success) {
+      setMsg('feishuMsg', '✅ ' + result.message, 'success');
+    } else {
+      setMsg('feishuMsg', '❌ ' + result.message, 'error');
+    }
+  } catch(e) {
+    setMsg('feishuMsg', '❌ 网络错误: ' + e.message, 'error');
+  }
+  btn.disabled = false; btn.textContent = '🔌 测试连接';
+}
+
+// ── 填充回调地址 ──
+function fillCallbackUrls() {
+  const base = window.location.origin;
+  document.getElementById('callbackUrl').textContent = base + '/feishu/event';
+  document.getElementById('jTCallbackUrl').textContent = base + '/callback/intercept-feedback';
+}
+
+// ── 初始化 ──
+loadConfig();
+refreshStatus();
+fillCallbackUrls();
+</script>
+
+</body>
+</html>
