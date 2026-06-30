@@ -314,9 +314,12 @@
 </div>
 
 <script>
-// ── 工具 ──
+// ── API 基路径（自动适应直接访问 or 通过 Nginx 反向代理） ──
+const API_BASE = window.location.pathname.replace(/\/+$/, '').replace(/\/index\.html$/, '');
+
 async function api(url, opts = {}) {
-  const resp = await fetch(url, {
+  const fullUrl = API_BASE ? API_BASE + url : url;
+  const resp = await fetch(fullUrl, {
     headers: {'Content-Type': 'application/json', ...opts.headers},
     ...opts,
   });
@@ -507,8 +510,8 @@ async function testFeishu() {
 // ── 填充回调地址 ──
 function fillCallbackUrls() {
   const base = window.location.origin;
-  document.getElementById('callbackUrl').textContent = base + '/feishu/event';
-  document.getElementById('jTCallbackUrl').textContent = base + '/callback/intercept-feedback';
+  document.getElementById('callbackUrl').textContent = base + (API_BASE || '') + '/feishu/event';
+  document.getElementById('jTCallbackUrl').textContent = base + (API_BASE || '') + '/callback/intercept-feedback';
 }
 
 // ── 初始化 ──
